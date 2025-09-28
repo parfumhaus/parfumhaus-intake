@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Event Planning Consultation — Parfum Haus</title>
+
+  <!-- Brand font -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ph-cream:#F8F6F3;
+      --ph-paper:#ffffff;
+      --ph-ink:#171717;
+      --ph-red:#AE1414;
+      --ph-red-dark:#8C0F10;
+      --ph-line:#E9E6E1;
+      --radius-lg:16px;
+      --radius-md:12px;
+      --shadow:0 10px 30px rgba(0,0,0,.06);
+    }
+    *{box-sizing:border-box} html,body{margin:0}
+    body{background:var(--ph-cream);color:var(--ph-ink);font-family:'Playfair Display',serif;line-height:1.55}
+
+    /* Top header */
+    .top-header{background:var(--ph-paper);padding:24px 32px;display:flex;align-items:center;gap:20px;box-shadow:var(--shadow)}
+    .top-header img{width:220px;height:auto;object-fit:contain}
+    .top-header h1{font-size:24px;margin:0;font-weight:700}
+    .top-header .sub{font-size:16px;color:#2a2a2a}
+
+    .wrap{max-width:980px;margin:36px auto;padding:0 18px}
+    .card{background:var(--ph-paper);border-radius:var(--radius-lg);box-shadow:var(--shadow);padding:28px}
+
+    .notice{background:#fff5f5;border:1px solid #f2d9d9;border-radius:var(--radius-md);padding:14px 16px;margin-bottom:18px}
+    .notice b{color:var(--ph-red)}
+
+    fieldset{border:1px solid var(--ph-line);border-radius:var(--radius-md);padding:16px;margin:16px 0 0}
+    legend{padding:0 8px;font-weight:700;color:var(--ph-red);font-size:18px}
+    label{display:block;margin:12px 0 6px;font-size:14px}
+    input,select,textarea{width:100%;padding:12px;border:1px solid var(--ph-line);border-radius:10px;background:#fff;font-size:15px;font-family:'Playfair Display',serif}
+    textarea{min-height:90px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media (max-width:720px){.row{grid-template-columns:1fr}}
+
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0 8px}
+    .btn{border:none;border-radius:999px;padding:12px 22px;font-weight:700;cursor:pointer;font-family:'Playfair Display',serif;transition:.2s ease}
+    .btn-primary{background:var(--ph-red);color:#fff}
+    .btn-primary:hover{background:var(--ph-red-dark)}
+    .btn-ghost{background:#fff;border:1px solid var(--ph-line);color:var(--ph-ink)}
+    .btn-ghost:hover{border-color:#cfcac3}
+
+    .drafts{display:flex;gap:12px;align-items:center;background:#faf9f7;border:1px solid var(--ph-line);border-radius:var(--radius-md);padding:12px;margin-top:12px}
+    .drafts select{flex:1;border:1px solid var(--ph-line);background:#fff;border-radius:10px;padding:10px 12px}
+
+    .note{margin-top:10px;background:#fafafa;border:1px solid #ddd;padding:10px;border-radius:8px}
+    .note a{word-break:break-all;color:#AE1414;text-decoration:underline}
+
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s}
+    .toast.show{opacity:1}
+
+    footer{margin-top:18px;color:#6b6b6b;font-size:13px;text-align:center}
+  </style>
+</head>
+<body>
+  <!-- Top header with logo -->
+  <div class="top-header">
+    <img src="logo.png" alt="Parfum Haus Logo">
+    <div>
+      <h1>Event Planning Consultation</h1>
+      <div class="sub">Parfum Haus — House of Perfume</div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="card" id="pdfArea">
+      <div class="notice"><b>Why we collect this information:</b> These details help us plan a seamless, personalized fragrance bar experience. Your information is kept confidential and used only by our planning team.</div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="saveBtn">Save Draft</button>
+        <button type="button" class="btn btn-ghost" id="loadBtn">Load Draft</button>
+        <button type="button" class="btn btn-ghost" id="clearBtn">Clear Form</button>
+        <button type="button" class="btn btn-primary" id="pdfBtn">Download PDF</button>
+        <!-- Short clean link via Netlify Functions -->
+        <button type="button" class="btn btn-ghost" id="shortLinkBtn">Generate Review Link</button>
+      </div>
+
+      <!-- Clickable link output + disclaimer -->
+      <div id="linkOutput" class="note" style="display:none;">
+        <strong>Shareable Link:</strong>
+        <a href="#" id="generatedLink" target="_blank"></a>
+        <p style="margin:10px 0 0;font-size:14px;color:#7a3b3b;background:#fff3f3;border:1px solid #f8dcdc;border-radius:10px;padding:10px;">
+          <strong>Disclaimer:</strong> You might see some repeated information from this email inside the event form — this is intentional to ensure we have all of your event details correct and fully updated before we finalize your booking.
+        </p>
+      </div>
+
+      <!-- Full Form -->
+      <form id="phForm" autocomplete="on" style="margin-top:8px">
+        <fieldset>
+          <legend>Client & Event Basics</legend>
+          <div class="row">
+            <div><label>Client Name</label><input name="client_name" type="text"></div>
+            <div><label>Role</label><input name="client_role" type="text"></div>
+          </div>
+          <div class="row">
+            <div><label>Email</label><input name="client_email" type="email"></div>
+            <div><label>Phone</label><input name="client_phone" type="tel"></div>
+          </div>
+          <div class="row">
+            <div><label>Event Date</label><input name="event_date" type="date"></div>
+            <div><label>Event Time</label><input name="event_time" type="text"></div>
+          </div>
+          <div class="row">
+            <div>
+              <label>Event Type</label>
+              <select name="event_type">
+                <option value="">Select…</option>
+                <option>Wedding</option><option>Bridal Shower</option><option>Baby Shower</option>
+                <option>Birthday</option><option>Corporate</option><option>Social</option><option>Other</option>
+              </select>
+            </div>
+            <div><label>Confirmed Guest Count</label><input name="guest_count" type="number" min="0"></div>
+          </div>
+          <label>Venue</label><input name="venue" type="text">
+          <label>Planner/Coordinator (if different)</label><input name="planner" type="text">
+        </fieldset>
+
+        <fieldset>
+          <legend>Timeline & Flow</legend>
+          <div class="row">
+            <div><label>Guest Arrival Time</label><input name="arrival_time" type="text"></div>
+            <div><label>Fragrance Bar Start/End</label><input name="bar_time" type="text"></div>
+          </div>
+          <label>Run of Show / Special Moments</label>
+          <textarea name="special_moments"></textarea>
+        </fieldset>
+
+        <fieldset>
+          <legend>Setup & Logistics</legend>
+          <label>Setup Space / Layout</label><textarea name="layout"></textarea>
+          <div class="row">
+            <div><label>Access / Load-in Time</label><input name="access_time" type="text"></div>
+            <div><label>Teardown Time</label><input name="teardown_time" type="text"></div>
+          </div>
+          <label>Venue Rules / Restrictions</label>
+          <textarea name="rules"></textarea>
+        </fieldset>
+
+        <fieldset>
+          <legend>Fragrance & Customization</legend>
+          <label>Preferred Scent Styles</label><textarea name="scent_preferences"></textarea>
+          <label>Scents / Allergens to Avoid</label><textarea name="avoid"></textarea>
+          <div class="row">
+            <div><label>Custom Bottle Design</label><select name="custom_bottle"><option>No</option><option>Yes</option></select></div>
+            <div><label>Logo or Event Name on Bottles</label><select name="logo_on_bottle"><option>No</option><option>Yes</option></select></div>
+          </div>
+          <div class="row">
+            <div><label>Gift Boxes</label><select name="gift_boxes"><option>No</option><option>Yes</option></select></div>
+            <div><label>Bottle Sizes / Quantities</label><input name="bottle_sizes" type="text"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Delivery & Contact</legend>
+          <div class="row">
+            <div><label>Delivery Location</label><input name="drop_location" type="text"></div>
+            <div><label>Delivery Window</label><input name="delivery_window" type="text"></div>
+          </div>
+          <div class="row">
+            <div><label>On-site Contact</label><input name="onsite_contact" type="text"></div>
+            <div><label>On-site Phone</label><input name="onsite_phone" type="tel"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Theme & Assets</legend>
+          <div class="row">
+            <div><label>Event Theme / Palette</label><input name="theme" type="text"></div>
+            <div><label>Logo/Artwork Upload Link</label><input name="logo_link" type="url" placeholder="https://…"></div>
+          </div>
+          <label>Inspiration Links</label><textarea name="inspiration_links"></textarea>
+        </fieldset>
+
+        <fieldset>
+          <legend>Budget & Notes</legend>
+          <div class="row">
+            <div><label>Estimated Budget</label><input name="budget" type="text"></div>
+            <div><label>Invoice Email</label><input name="invoice_email" type="email"></div>
+          </div>
+          <label>Additional Notes</label><textarea name="notes"></textarea>
+        </fieldset>
+      </form>
+
+      <footer>© Parfum Haus. All details remain confidential.</footer>
+    </div>
+  </div>
+
+  <!-- html2pdf for PDF generation -->
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+
+  <script>
+    const FORM_ID='phForm';
+    const STORE_KEY='parfum_haus_consultation_drafts_v1';
+    const form=document.getElementById(FORM_ID);
+    const saveBtn=document.getElementById('saveBtn');
+    const loadBtn=document.getElementById('loadBtn');
+    const clearBtn=document.getElementById('clearBtn');
+    const draftList=document.getElementById('draftList');
+    const pdfBtn=document.getElementById('pdfBtn');
+    const shortLinkBtn=document.getElementById('shortLinkBtn');
+
+    // Toast helper
+    const toast=document.createElement('div');toast.className='toast';document.body.appendChild(toast);
+    function showToast(msg){toast.textContent=msg;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1800);}
+
+    const getDrafts=()=>JSON.parse(localStorage.getItem(STORE_KEY)||'[]');
+    const setDrafts=(d)=>localStorage.setItem(STORE_KEY,JSON.stringify(d));
+
+    function fillDraftList(){
+      const drafts=getDrafts();
+      draftList.innerHTML='';
+      if(!drafts.length){draftList.innerHTML='<option value="">No drafts saved yet</option>';return;}
+      drafts.forEach((d,i)=>{
+        const opt=document.createElement('option');
+        opt.value=i; opt.textContent=d.name||('Draft '+(i+1));
+        draftList.appendChild(opt);
+      });
+    }
+
+    function serializeForm(){
+      const data={};
+      new FormData(form).forEach((v,k)=>{data[k]=v;});
+      return data;
+    }
+
+    function hydrateForm(obj){
+      if(!obj) return;
+      [...form.elements].forEach(el=>{
+        if(el.name && Object.prototype.hasOwnProperty.call(obj,el.name)){
+          el.value = obj[el.name] ?? '';
+        }
+      });
+    }
+
+    // Save / Load / Clear
+    saveBtn.addEventListener('click', ()=>{
+      const name = prompt('Name this draft (e.g., Client + Date):','');
+      const drafts = getDrafts();
+      drafts.unshift({ name: name || new Date().toLocaleString(), data: serializeForm(), ts: Date.now() });
+      setDrafts(drafts.slice(0,50));
+      fillDraftList();
+      showToast('Draft saved');
+    });
+
+    loadBtn.addEventListener('click', ()=>{
+      const idx=draftList.value, drafts=getDrafts();
+      if(idx===''||!drafts[idx]) return alert('No draft selected.');
+      hydrateForm(drafts[idx].data);
+      showToast('Draft loaded');
+    });
+
+    clearBtn.addEventListener('click', ()=>{ if(confirm('Clear all fields?')) form.reset(); });
+
+    // Download PDF
+    pdfBtn.addEventListener('click', ()=>{
+      const pdfArea=document.getElementById('pdfArea');
+      const filename = `Parfum-Haus-Consultation-${(serializeForm().client_name||'Client').replace(/\s+/g,'_')}.pdf`;
+      const opt={ margin:10, filename, image:{type:'jpeg',quality:0.98}, html2canvas:{scale:2}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'} };
+      html2pdf().from(pdfArea).set(opt).save();
+    });
+
+    // Generate short review link via Netlify Function
+    shortLinkBtn.addEventListener('click', async ()=>{
+      const payload = serializeForm();
+      try{
+        const res = await fetch('/.netlify/functions/save-intake', {
+          method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(payload)
+        });
+        if(!res.ok) throw new Error('Save failed');
+        const { id } = await res.json();
+
+        const base = window.location.origin + window.location.pathname;
+        const url = `${base}?id=${encodeURIComponent(id)}`;
+
+        const box=document.getElementById('linkOutput');
+        const a=document.getElementById('generatedLink');
+        a.href=url; a.textContent=url; box.style.display='block';
+
+        try{ await navigator.clipboard.writeText(url); showToast('Short link copied & displayed'); }
+        catch{ showToast('Short link displayed (copy manually)'); }
+      }catch(e){
+        console.error(e);
+        alert('Could not create short link. Make sure your Netlify Functions are deployed:\n/netlify/functions/save-intake.mjs and get-intake.mjs');
+      }
+    });
+
+    // On load: hydrate from short link ?id=...
+    (function initFromId(){
+      const params=new URLSearchParams(window.location.search);
+      const id=params.get('id');
+      if(!id) return;
+      fetch(`/.netlify/functions/get-intake?id=${encodeURIComponent(id)}`)
+        .then(r=>r.ok?r.json():Promise.reject(r.status))
+        .then(({data})=>{ hydrateForm(data); showToast('Loaded data from link'); })
+        .catch(err=>console.warn('Load failed', err));
+    })();
+
+    // init
+    fillDraftList();
+  </script>
+</body>
+</html>
